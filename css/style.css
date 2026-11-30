@@ -178,3 +178,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .sbsec td.bad { color: var(--bad); } .sbsec td.good { color: var(--ok); cursor: pointer; }
 .sbsec i { cursor: pointer; }
 @media print { .sb .p0, .sb .p1, .sb .p2, .sb .pm, .sb .pe, .sbk { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .sbsec { break-inside: auto; } #sbex, #sb-ueben { display: none; } }
+
+.wgrid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.wcard .vocab td { padding: 4px 6px; } .wcard h3 { margin-bottom: 4px; }
+@media print { #w-ueben, #wex { display: none; } .wcard, .card { break-inside: avoid; } .wgrid { display: block; } .wcard { margin-bottom: 8px; } .g-m, .g-n, .g-f { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

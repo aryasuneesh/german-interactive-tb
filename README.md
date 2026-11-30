@@ -55,6 +55,7 @@ data/lessons/*.js     lesson content (one file per Lektion; arbeitsbuch.js adds 
 docs/SYLLABUS.md      research & method
 docs/VERBEN_L1-12.md  all 94 verbs of L1–12 conjugated (also docs/Verbtabelle_L1-12.pdf; regenerate with node scripts/verbtabelle.js)
 js/verbs.js           Verbtabelle page (Verben tab)
+data/woerter.js       Wörter tab (PDF: docs/Woerter_A1.pdf): gender rules, 173 core nouns, 102 opposites, 95 adverbs
 data/satzbau.js       Satzbau guide (Satzbau tab; PDF in docs/Satzbau_A1.pdf): verb position, inversion, questions, Satzklammer, connectors, adverbs, negation
 ```
 

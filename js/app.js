@@ -207,6 +207,46 @@ function tabExercises(l, T) {
   }
 }
 
+/* ───────────────── Wörter ───────────────── */
+function viewWoerter() {
+  setNav('woerter');
+  const Wd = DE.woerter, AC = { m: 'der', n: 'das', f: 'die', pl: 'die' };
+  const nounCount = Wd.nouns.reduce((a, [, l]) => a + l.length, 0), opCount = Wd.opposites.reduce((a, [, l]) => a + l.length, 0), adCount = Wd.adverbs.reduce((a, [, , l]) => a + l.length, 0);
+  const say = (t) => `<button class="icon-btn" data-say="${U.esc(t)}">▶</button>`;
+  $main().innerHTML = `<h1>Die wichtigsten Wörter</h1>
+    <p class="sub">${nounCount} most common A1 nouns with gender and plural · ${opCount} opposites · ${adCount} adverbs with examples. Click ▶ to hear.</p>
+    <div class="card no-print"><div class="row"><a href="#" class="pill" data-goto="genus">Genus-Regeln</a><a href="#" class="pill" data-goto="nomen">Nomen</a><a href="#" class="pill" data-goto="gegenteile">Gegenteile</a><a href="#" class="pill" data-goto="adverbien">Adverbien</a><a href="#" class="pill on" data-goto="ueben">Üben</a>
+      <input type="search" data-q placeholder="search …" style="flex:1;min-width:160px"><button class="btn" data-print>🖨 Print / PDF</button></div></div>
+    <h2 id="w-genus">1 · Der, das oder die? Die Regeln</h2>
+    <div class="grid">${Wd.genderRules.map(([art, g, rules]) => `<div class="card"><h3 class="g-${g}" style="font-size:24px">${art}</h3><ul class="small">${rules.map((r) => `<li>${U.esc(r)}</li>`).join('')}</ul></div>`).join('')}</div>
+    <p class="small muted">Compound nouns take the gender of the LAST word: die Kartoffel + der Salat = <b>der</b> Kartoffelsalat. Always learn the article with the noun; the rules cover about 70 %.</p>
+    <h2 id="w-nomen">2 · Die häufigsten Nomen</h2>
+    <div class="grid wgrid">${Wd.nouns.map(([theme, list]) => `<div class="card wcard"><h3>${U.esc(theme)}</h3><table class="vocab">${list.map((x) => `<tr data-row="${U.esc((x.w + ' ' + x.en + ' ' + (x.pl || '')).toLowerCase())}"><td>${say(AC[x.g] + ' ' + x.w)}</td><td><span class="de g-${x.g}">${x.g === 'pl' ? '' : AC[x.g] + ' '}${U.esc(x.w)}</span><div class="pl">${x.g === 'pl' ? 'plural only' : x.pl ? 'die ' + U.esc(x.pl) : '(no plural)'}</div></td><td class="small">${U.esc(x.en)}</td></tr>`).join('')}</table></div>`).join('')}</div>
+    <h2 id="w-gegenteile">3 · Gegenteile</h2>
+    <div class="grid wgrid">${Wd.opposites.map(([kind, list]) => `<div class="card wcard"><h3>${U.esc(kind)}</h3><table class="vocab">${list.map((p) => `<tr data-row="${U.esc((p.a + ' ' + p.b + ' ' + p.en).toLowerCase())}"><td>${say(p.a + ', ' + p.b)}</td><td><b>${U.esc(p.a)}</b> ↔ <b>${U.esc(p.b)}</b><div class="small muted">${U.esc(p.en)}</div></td></tr>`).join('')}</table></div>`).join('')}</div>
+    <h2 id="w-adverbien">4 · Adverbien</h2>
+    ${Wd.adverbs.map(([cat, pos, list]) => `<div class="card" style="margin-bottom:12px"><h3>${U.esc(cat)} <span class="small muted">· position: ${U.esc(pos)}</span></h3><div class="gram"><table class="gtable" style="width:100%">${list.map(([w, en, ex]) => `<tr data-row="${U.esc((w + ' ' + en + ' ' + ex).toLowerCase())}"><td style="width:26%"><b>${U.esc(w)}</b></td><td style="width:24%" class="small">${U.esc(en)}</td><td>${say(ex)}<i>${U.esc(ex)}</i></td></tr>`).join('')}</table></div></div>`).join('')}
+    <h2 id="w-ueben">Üben <span class="small muted">(new set on every Reset)</span></h2><div id="wex"></div>`;
+  const M = $main();
+  const gens = {
+    genus: () => ({ type: 'sort', title: 'der, das oder die?', buckets: ['der', 'das', 'die'], items: U.shuffle(Wd.nouns.flatMap(([, l]) => l).filter((x) => x.g !== 'pl')).slice(0, 12).map((x) => [x.w, AC[x.g]]) }),
+    plural: () => ({ type: 'gap', title: 'Wie heißt der Plural?', items: U.shuffle(Wd.nouns.flatMap(([, l]) => l).filter((x) => x.g !== 'pl' && x.pl)).slice(0, 8).map((x) => `${AC[x.g]} ${x.w} → die {${x.pl}}`) }),
+    adj: () => { const ps = U.shuffle(Wd.opposites[0][1]).filter((p, i, a) => a.findIndex((q) => q.b === p.b) === i).slice(0, 8); return { type: 'match', title: 'Gegenteile: Adjektive', pairs: ps.map((p) => [p.a, p.b]) }; },
+    verb: () => { const ps = U.shuffle(Wd.opposites[2][1]).slice(0, 7); return { type: 'match', title: 'Gegenteile: Verben', pairs: ps.map((p) => [p.a, p.b]) }; },
+    adverb: () => {
+      const all = U.shuffle(Wd.adverbs.flatMap(([, , l]) => l).filter(([w, , ex]) => !/[\/?]/.test(w) && new RegExp('(^|\\s)' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([\\s.!,]|$)', 'i').test(ex)));
+      return { type: 'gap', title: 'Welches Adverb? (Englisch hilft)', items: all.slice(0, 8).map(([w, en, ex]) => ex.replace(new RegExp('(^|\\s)(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?=[\\s.!,]|$)', 'i'), (m, a, b) => `${a}{${b}}`) + ` (${en})`) };
+    },
+  };
+  for (const [k, regen] of Object.entries(gens)) M.querySelector('#wex').appendChild(App.Exercises.render(regen(), { key: 'w-' + k, lessonId: 'WOERTER', regen }));
+  M.querySelector('[data-print]').onclick = () => window.print();
+  M.querySelector('[data-q]').oninput = (e) => { const q = e.target.value.trim().toLowerCase(); M.querySelectorAll('[data-row]').forEach((r) => (r.hidden = !!q && !r.dataset.row.includes(q))); };
+  M.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); document.getElementById('w-' + g.dataset.goto).scrollIntoView({ behavior: 'smooth' }); return; }
+    const b = e.target.closest('[data-say]'); if (b && !e.target.closest('.ex')) Speech.speak(b.dataset.say);
+  });
+}
+
 /* ───────────────── Satzbau ───────────────── */
 function viewSatzbau() {
   setNav('satzbau');
@@ -570,6 +610,7 @@ function route() {
     case 'mix': return viewMix();
     case 'verben': return viewVerbs();
     case 'satzbau': return viewSatzbau();
+    case 'woerter': return viewWoerter();
     case 'plan': return viewPlan();
     case 'settings': return viewSettings();
     default: return viewHome();
