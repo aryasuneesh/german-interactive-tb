@@ -165,3 +165,16 @@ a.btn { text-decoration: none; display: inline-block; }
   .verbtab { break-inside: auto; } .verbtab tr { break-inside: avoid; }
   h2 { break-after: avoid; }
 }
+
+/* Satzbau position colours */
+:root { --sb0: #ece6ff; --sb1: #e3f0ff; --sb2: #ffe1e1; --sbm: #f3f3ef; --sbe: #fff1cc; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sb0: #2e2747; --sb1: #1d2d44; --sb2: #4a2228; --sbm: #26262a; --sbe: #43391b; } }
+:root[data-theme="dark"] { --sb0: #2e2747; --sb1: #1d2d44; --sb2: #4a2228; --sbm: #26262a; --sbe: #43391b; }
+.sb { width: 100%; } .sb tr { cursor: pointer; }
+.sb .p0, .sbk.p0 { background: var(--sb0); } .sb .p1, .sbk.p1 { background: var(--sb1); } .sb .p2, .sbk.p2 { background: var(--sb2); font-weight: 700; }
+.sb .pm, .sbk.pm { background: var(--sbm); } .sb .pe, .sbk.pe { background: var(--sbe); font-weight: 600; }
+.sbk { padding: 1px 8px; border-radius: 4px; font-size: 12px; }
+.sbsec .tip { border-left: 3px solid var(--gold); padding: 6px 10px; background: var(--bg); }
+.sbsec td.bad { color: var(--bad); } .sbsec td.good { color: var(--ok); cursor: pointer; }
+.sbsec i { cursor: pointer; }
+@media print { .sb .p0, .sb .p1, .sb .p2, .sb .pm, .sb .pe, .sbk { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .sbsec { break-inside: auto; } #sbex, #sb-ueben { display: none; } }

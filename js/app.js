@@ -207,6 +207,28 @@ function tabExercises(l, T) {
   }
 }
 
+/* ───────────────── Satzbau ───────────────── */
+function viewSatzbau() {
+  setNav('satzbau');
+  const S = DE.satzbau;
+  $main().innerHTML = `<h1>Satzbau</h1>
+    <p class="sub">German word order up to Lektion 12: the verb-2 rule, inversion, questions, the Satzklammer, connectors, the middle field, adverbs and negation. Click any table row or example to hear it.</p>
+    <div class="card no-print"><div class="row"><b>Inhalt:</b> ${S.sections.map((x) => `<a href="#" data-goto="${x.id}" class="pill">${U.esc(x.title.split(' · ')[0])} ${U.esc(x.title.split(' · ')[1].split(':')[0])}</a>`).join(' ')}
+      <a href="#" data-goto="ueben" class="pill on">Üben</a><span class="spacer"></span><button class="btn" data-print>🖨 Print / PDF</button></div>
+      <p class="small muted" style="margin-bottom:0">Colour key: <span class="sbk p0">Position 0</span> <span class="sbk p1">Position 1</span> <span class="sbk p2">Verb</span> <span class="sbk pm">Mittelfeld</span> <span class="sbk pe">Satzende / Verb 2</span></p></div>
+    ${S.sections.map((x) => `<div class="card gram sbsec" id="sb-${x.id}" style="margin-bottom:14px"><h2 style="margin-top:0">${U.esc(x.title)}</h2>${x.html}</div>`).join('')}
+    <h2 id="sb-ueben">Üben</h2><div id="sbex"></div>`;
+  const M = $main();
+  S.exercises.forEach((ex, i) => M.querySelector('#sbex').appendChild(App.Exercises.render(ex, { key: 'sb' + i, lessonId: 'SATZBAU' })));
+  M.querySelector('[data-print]').onclick = () => window.print();
+  M.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); document.getElementById('sb-' + g.dataset.goto).scrollIntoView({ behavior: 'smooth' }); return; }
+    if (e.target.closest('.ex')) return;
+    const row = e.target.closest('.sb tr'); if (row && row.querySelector('td')) { const t = [...row.querySelectorAll('td')].filter((td) => !td.classList.contains('small')).map((td) => td.textContent).join(' ').replace(/\s+([.?!,])/g, '$1').replace(/\s+/g, ' ').trim(); if (t) Speech.speak(t); return; }
+    const it = e.target.closest('.sbsec i, .sbsec td.good'); if (it) Speech.speak(it.textContent.replace(/^✓\s*/, ''));
+  });
+}
+
 /* ───────────────── Verbtabelle ───────────────── */
 function viewVerbs() {
   setNav('verben');
@@ -547,6 +569,7 @@ function route() {
     case 'exam': return viewExam();
     case 'mix': return viewMix();
     case 'verben': return viewVerbs();
+    case 'satzbau': return viewSatzbau();
     case 'plan': return viewPlan();
     case 'settings': return viewSettings();
     default: return viewHome();
