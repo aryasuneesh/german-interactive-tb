@@ -156,3 +156,12 @@ a.btn { text-decoration: none; display: inline-block; }
 .forms .gtable td, .forms .gtable th { font-size: 14px; padding: 4px 8px; }
 
 [data-forms] { white-space: nowrap; }
+
+.verbtab .gtable td, .verbtab .gtable th { font-size: 13px; padding: 4px 6px; }
+@media print {
+  .top, .no-print, .icon-btn, .notice { display: none !important; }
+  body, .card { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+  main { padding: 0; max-width: none; }
+  .verbtab { break-inside: auto; } .verbtab tr { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}

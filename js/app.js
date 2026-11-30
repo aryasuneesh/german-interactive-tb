@@ -207,6 +207,63 @@ function tabExercises(l, T) {
   }
 }
 
+/* ───────────────── Verbtabelle ───────────────── */
+function viewVerbs() {
+  setNav('verben');
+  const st = (Store.data.verbSel = Store.data.verbSel || { extra: false, upto: 'M4', q: '' });
+  const ids = builtIds().filter((id) => !L(id).test);
+  const PR = ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie/Sie'];
+  $main().innerHTML = `<h1>Verbtabelle</h1>
+    <p class="sub">Every verb from your lessons, fully conjugated: Präsens, Präteritum, Perfekt, Imperativ. Grouped by pattern, because learning the pattern beats learning 100 tables.</p>
+    <div class="card no-print"><div class="row">
+      <label>Lessons up to <select data-upto>${ids.map((id) => `<option ${id === st.upto ? 'selected' : ''}>${id}</option>`).join('')}</select></label>
+      <label><input type="checkbox" data-extra ${st.extra ? 'checked' : ''}> + Themenwortschatz verbs</label>
+      <input type="search" data-q placeholder="search (z. B. fahren, to go)" value="${U.esc(st.q)}" style="flex:1;min-width:180px">
+      <button class="btn" data-print>🖨 Print / PDF</button><a class="btn" href="#/mix">Drill: Mix → Konjugation</a></div></div>
+    <div class="card"><h3>Die Muster auf einen Blick</h3><div class="gram"><table class="gtable">
+      <tr><th></th><th>regelmäßig<br><small>machen</small></th><th>-t/-d-Stamm<br><small>arbeiten</small></th><th>-s/-ß/-z-Stamm<br><small>heißen</small></th><th>Vokalwechsel<br><small>fahren · sprechen · sehen</small></th><th>trennbar<br><small>anrufen</small></th><th>Modalverb<br><small>können</small></th><th>sein · haben</th></tr>
+      <tr><td>ich</td><td>mach<b>e</b></td><td>arbeit<b>e</b></td><td>heiß<b>e</b></td><td>fahre · spreche · sehe</td><td>rufe … <b>an</b></td><td><b>kann</b></td><td>bin · habe</td></tr>
+      <tr><td>du</td><td>mach<b>st</b></td><td>arbeit<b>est</b></td><td>heiß<b>t</b></td><td>f<b>ä</b>hrst · spr<b>i</b>chst · s<b>ie</b>hst</td><td>rufst … an</td><td>kann<b>st</b></td><td>bist · hast</td></tr>
+      <tr><td>er/sie/es</td><td>mach<b>t</b></td><td>arbeit<b>et</b></td><td>heiß<b>t</b></td><td>f<b>ä</b>hrt · spr<b>i</b>cht · s<b>ie</b>ht</td><td>ruft … an</td><td><b>kann</b></td><td>ist · hat</td></tr>
+      <tr><td>wir</td><td>mach<b>en</b></td><td>arbeit<b>en</b></td><td>heiß<b>en</b></td><td>fahren · sprechen · sehen</td><td>rufen … an</td><td>können</td><td>sind · haben</td></tr>
+      <tr><td>ihr</td><td>mach<b>t</b></td><td>arbeit<b>et</b></td><td>heiß<b>t</b></td><td>fahrt · sprecht · seht</td><td>ruft … an</td><td>könnt</td><td>seid · habt</td></tr>
+      <tr><td>sie/Sie</td><td>mach<b>en</b></td><td>arbeit<b>en</b></td><td>heiß<b>en</b></td><td>fahren · sprechen · sehen</td><td>rufen … an</td><td>können</td><td>sind · haben</td></tr>
+      <tr><td><b>Perfekt</b></td><td>hat <b>ge</b>mach<b>t</b></td><td>hat <b>ge</b>arbeit<b>et</b></td><td>hat <b>ge</b>heiß<b>en</b></td><td><b>ist</b> gefahren · hat gesprochen</td><td>hat an<b>ge</b>rufen</td><td>hat gekonnt</td><td>ist gewesen · hat gehabt</td></tr>
+      <tr><td><b>Präteritum</b></td><td>mach<b>te</b></td><td>arbeit<b>ete</b></td><td>hieß</td><td>fuhr · sprach · sah</td><td>rief … an</td><td>konnte</td><td><b>war · hatte</b></td></tr></table></div>
+      <p class="small"><b>Perfekt mit sein</b> = movement from A to B or change of state (gehen, fahren, fliegen, kommen, aufstehen, bleiben, passieren …). Everything else: <b>haben</b>.
+      <b>-ieren</b> and <b>be-/ver-/ge-</b> verbs: no ge- (telefoniert, bekommen, gefallen).</p></div>
+    <div id="verbout"></div>`;
+  const M = $main();
+  const render = () => {
+    const vs = App.Verbs.collect({ extra: st.extra, upto: st.upto });
+    const q = st.q.trim().toLowerCase();
+    const show = vs.filter((v) => !q || v.inf.includes(q) || v.en.toLowerCase().includes(q) || v.c.pres.join(' ').includes(q) || v.c.part.includes(q));
+    const out = M.querySelector('#verbout');
+    out.innerHTML = `<p class="small muted">${show.length} of ${vs.length} verbs${st.extra ? ' (incl. Themenwortschatz)' : ''} · click ▶ to hear the forms.</p>` +
+      App.Verbs.GROUPS.map(([k, title, note]) => {
+        const list = show.filter((v) => v.type === k); if (!list.length) return '';
+        return `<h2>${U.esc(title)} <span class="small muted">(${list.length})</span></h2><p class="small muted">${U.esc(note)}</p>
+          <div class="card gram verbtab" style="padding:6px"><table class="gtable" style="width:100%"><tr><th>Infinitiv</th>${PR.map((p) => `<th>${p}</th>`).join('')}<th>Präteritum<br><small>ich / er</small></th><th>Perfekt<br><small>er/sie/es</small></th><th>Imperativ<br><small>du · ihr · Sie</small></th></tr>
+          ${list.map((v) => {
+            const c = v.c, refl = v.refl;
+            const r = (f, i) => (refl ? f.replace(/^(\S+)/, '$1 ' + Grammar.REFL[i]) : f);
+            const aux = c.aux === 'sein' ? 'ist' : 'hat';
+            const say = [v.inf, ...c.pres.map((f, i) => PR[i].split('/')[0] + ' ' + r(f, i)), 'er ' + aux + ' ' + c.part].join('. ');
+            return `<tr><td><button class="icon-btn" data-say="${U.esc(say)}">▶</button><b>${U.esc((refl ? 'sich ' : '') + v.inf)}</b><div class="small muted">${U.esc(v.en)} · ${v.lesson}${v.extra ? ' · extra' : ''}</div></td>
+              ${c.pres.map((f, i) => `<td>${U.esc(r(f, i))}</td>`).join('')}
+              <td>${U.esc(r(c.prat[0], 0))}</td><td class="${c.aux === 'sein' ? 'g-f' : ''}">${aux}${refl ? ' sich' : ''} <b>${U.esc(c.part)}</b></td>
+              <td>${c.imp ? c.imp.map((x) => U.esc(x)).join(' · ') : '—'}</td></tr>`;
+          }).join('')}</table></div>`;
+      }).join('') + '<p class="small muted"><span class="g-f">Red Perfekt</span> = with sein. Präteritum is shown for completeness; at A1 you only need war, hatte and the modal verbs (konnte, wollte, mochte).</p>';
+  };
+  render();
+  M.querySelector('[data-upto]').onchange = (e) => { st.upto = e.target.value; Store.save(); render(); };
+  M.querySelector('[data-extra]').onchange = (e) => { st.extra = e.target.checked; Store.save(); render(); };
+  M.querySelector('[data-q]').oninput = (e) => { st.q = e.target.value; Store.save(); render(); };
+  M.querySelector('[data-print]').onclick = () => window.print();
+  M.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) Speech.speak(b.dataset.say, 'de', { rate: 0.85 }); });
+}
+
 /* ───────────────── Mix page ───────────────── */
 function viewMix() {
   setNav('mix');
@@ -489,6 +546,7 @@ function route() {
     case 'drill': return viewDrill(b);
     case 'exam': return viewExam();
     case 'mix': return viewMix();
+    case 'verben': return viewVerbs();
     case 'plan': return viewPlan();
     case 'settings': return viewSettings();
     default: return viewHome();

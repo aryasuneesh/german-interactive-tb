@@ -53,6 +53,8 @@ data/themes2.js       Themenwortschatz wave 2
 data/themes3.js       Themenwortschatz wave 3 (jobs, housing, tools, sport, food, travel, banking, weather, everyday verbs)
 data/lessons/*.js     lesson content (one file per Lektion; arbeitsbuch.js adds the AB tasks)
 docs/SYLLABUS.md      research & method
+docs/VERBEN_L1-12.md  all 94 verbs of L1–12 conjugated (also docs/Verbtabelle_L1-12.pdf; regenerate with node scripts/verbtabelle.js)
+js/verbs.js           Verbtabelle page (Verben tab)
 ```
 
 To add a lesson: copy `data/lessons/l06.js`, edit it, and add a `<script>` line in `index.html`. Cards, drills and exam tasks are generated from it automatically.
